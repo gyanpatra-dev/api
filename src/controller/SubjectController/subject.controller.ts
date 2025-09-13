@@ -34,11 +34,12 @@ export const getsubjects = async (req: Request, res: Response) => {
 
 export const getSubjectsByYear = async (req: Request, res: Response) => {
   const { branchid, yearid } = req.params;
+  console.log(req.params);
 
   const parsedYearId = Number(yearid);
   const parsedBranchId = Number(branchid);
 
-  // Check for NaN and ensure both are valid numbers
+
   if (isNaN(parsedYearId) || isNaN(parsedBranchId)) {
     res.status(400).json({
       message: "All fields are required and must be valid numbers.",
@@ -47,21 +48,28 @@ export const getSubjectsByYear = async (req: Request, res: Response) => {
   }
 
   try {
+    console.log("Step 1")
     const subjects = await prisma.subject.findMany({
       where: {
         yearId: parsedYearId,
         branchid: parsedBranchId,
       },
     });
-
-    if (!subjects || subjects.length === 0) {
+    console.log("s2")
+    if (subjects.length === 0) {
+      console.log("s3")    
       res.status(404).json({
         message: "No subjects found",
+        subjects
       });
       return;
     }
-
-    res.status(200).json({ subjects });
+    console.log("s4")
+    console.log(subjects);
+    res.status(200).json({
+      message: "Subjects fetched succssfully",
+      data:subjects
+    })
   } catch (error) {
     console.error("Error fetching subjects:", error);
     res.status(500).json({
@@ -86,6 +94,7 @@ export const createSubject = async (req: Request, res: Response) => {
     });
     return;
   }
+  console.log("Working .....")
   const issubjectexist = await prisma.subject.findMany({
     where: {
       subjectname: subjectname,
@@ -98,6 +107,7 @@ export const createSubject = async (req: Request, res: Response) => {
     });
     return;
   }
+  console.log("Working 2 ...")
 
   try {
     const newsubject = await prisma.subject.create({

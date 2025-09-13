@@ -41,9 +41,9 @@ const getsubjects = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
 exports.getsubjects = getsubjects;
 const getSubjectsByYear = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { branchid, yearid } = req.params;
+    console.log(req.params);
     const parsedYearId = Number(yearid);
     const parsedBranchId = Number(branchid);
-    // Check for NaN and ensure both are valid numbers
     if (isNaN(parsedYearId) || isNaN(parsedBranchId)) {
         res.status(400).json({
             message: "All fields are required and must be valid numbers.",
@@ -51,19 +51,28 @@ const getSubjectsByYear = (req, res) => __awaiter(void 0, void 0, void 0, functi
         return;
     }
     try {
+        console.log("Step 1");
         const subjects = yield prisma.subject.findMany({
             where: {
                 yearId: parsedYearId,
                 branchid: parsedBranchId,
             },
         });
-        if (!subjects || subjects.length === 0) {
+        console.log("s2");
+        if (subjects.length === 0) {
+            console.log("s3");
             res.status(404).json({
                 message: "No subjects found",
+                subjects
             });
             return;
         }
-        res.status(200).json({ subjects });
+        console.log("s4");
+        console.log(subjects);
+        res.status(200).json({
+            message: "Subjects fetched succssfully",
+            data: subjects
+        });
     }
     catch (error) {
         console.error("Error fetching subjects:", error);
@@ -86,6 +95,7 @@ const createSubject = (req, res) => __awaiter(void 0, void 0, void 0, function* 
         });
         return;
     }
+    console.log("Working .....");
     const issubjectexist = yield prisma.subject.findMany({
         where: {
             subjectname: subjectname,
@@ -98,6 +108,7 @@ const createSubject = (req, res) => __awaiter(void 0, void 0, void 0, function* 
         });
         return;
     }
+    console.log("Working 2 ...");
     try {
         const newsubject = yield prisma.subject.create({
             data: {
